@@ -20,13 +20,40 @@ from deeptutor.services.manim_runtime import ManimRuntimeError, require_manim_ru
 
 from ..models import BlockType, SourceAnchor
 from ._prompts import get_book_prompt, load_book_prompts
-from .base import BlockContext, BlockGenerator, GenerationFailure
+from .base import BlockContext, BlockGenerator, GenerationFailure, ProbeResult
 
 logger = logging.getLogger(__name__)
 
 
+def _missing_dependency() -> str | None:
+    """Return a readable reason when the packaged animation module is unavailable."""
+    from deeptutor.modules.catalog import require_module
+
+    try:
+        require_module("renderer-manim")
+    except Exception as exc:  # ModuleUnavailable or a broken manifest
+        return f"module 'renderer-manim' unavailable: {exc}"
+    return None
+
+
 class AnimationGenerator(BlockGenerator):
     block_type = BlockType.ANIMATION
+
+    async def probe(self, ctx: BlockContext | None = None) -> ProbeResult:
+        # L3: discover the missing dependency at planning time, so a page is
+        # never laid out with an animation block that cannot be rendered.
+        reason = _missing_dependency()
+        if reason:
+            return ProbeResult(available=False, reason=reason)
+        # v1.7.6: Manim may live in an operator-selected external Python
+        # (DEEPTUTOR_MANIM_PYTHON), so probe the runtime the same way _generate does.
+        try:
+            await asyncio.to_thread(require_manim_runtime)
+        except ManimRuntimeError as exc:
+            return ProbeResult(available=False, reason=str(exc))
+        except Exception as exc:
+            return ProbeResult(available=False, reason=f"Manim runtime unavailable: {exc}")
+        return ProbeResult(available=True, reason="")
 
     async def _generate(
         self, ctx: BlockContext
