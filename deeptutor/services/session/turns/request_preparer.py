@@ -379,6 +379,16 @@ class TurnRequestPreparer:
             enabled=routing_enabled,
             workspace_mode=workspace_mode,
         )
+        if routing_enabled:
+            # cognition: durable decision ledger (opt-in; hashes only, never text)
+            from deeptutor.services.cognition.ledger import record_route_decision
+
+            record_route_decision(
+                payload.get("content"),
+                requested_capability,
+                capability_route,
+                session_id=str(session.get("id") or "") if isinstance(session, dict) else "",
+            )
         capability = (
             capability_route.capability if capability_route is not None else requested_capability
         )

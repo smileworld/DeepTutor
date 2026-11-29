@@ -59,6 +59,9 @@ def escalation_model(
     current = str(current_model or "")
     if not deep_model or deep_model == current:
         return None
+    from .ledger import record_escalation
+
+    record_escalation(context, from_model=current, to_model=deep_model, reason=reason)
     return deep_model
 
 

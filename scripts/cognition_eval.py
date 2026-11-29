@@ -59,10 +59,16 @@ async def _evaluate(samples: list[dict[str, Any]]) -> dict[str, Any]:
     from deeptutor.runtime.capability_routing import route_cognitive_turn
 
     results: list[dict[str, Any]] = []
+    from deeptutor.services.cognition.ledger import ledger_enabled, record_route_decision
+
+    capture = ledger_enabled()
     for row in samples:
         started = time.perf_counter()
         route = await route_cognitive_turn(row["message"], "chat", enabled=True)
         elapsed_ms = (time.perf_counter() - started) * 1000.0
+        if capture:
+            # The eval drives the router directly, so it keeps its own ledger row.
+            record_route_decision(row["message"], "chat", route, session_id="cognition-eval")
         actual = route.capability if route is not None else "chat"
         strategy = route.strategy if route is not None else "none"
         results.append(
@@ -136,10 +142,18 @@ async def _amain(argv: list[str] | None) -> int:
     parser.add_argument("--json", action="store_true", help="machine-readable output")
     parser.add_argument("--min-accuracy", type=float, default=None, help="exit 1 below this accuracy")
     parser.add_argument("--hide-misses", action="store_true")
+    parser.add_argument(
+        "--no-ledger",
+        action="store_true",
+        help="do not capture decisions into the cognition ledger during the run",
+    )
     args = parser.parse_args(argv)
 
     # Force the level through the process environment; never touch settings files.
     os.environ["DEEPTUTOR_COGNITION_ROUTER_LEVEL"] = "rules" if args.rules_only else "full"
+    if not args.no_ledger and not args.rules_only:
+        # Live runs are exactly the data the ledger exists to collect.
+        os.environ.setdefault("DEEPTUTOR_COGNITION_LEDGER", "on")
 
     samples = _load_samples(args.samples, args.limit)
     if not samples:

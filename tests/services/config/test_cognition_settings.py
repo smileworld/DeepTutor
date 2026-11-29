@@ -24,6 +24,7 @@ def test_cognition_tier_defaults_are_blank(tmp_path: Path) -> None:
         "router_level": "rules",
         "verify": "off",
         "escalate": "off",
+        "ledger": "off",
     }
 
 
@@ -65,6 +66,18 @@ def test_cognition_escalate_normalizes(tmp_path: Path) -> None:
     )
 
 
+def test_cognition_ledger_normalizes(tmp_path: Path) -> None:
+    service = RuntimeSettingsService(tmp_path / "settings")
+
+    system = service.save_system({"cognition": {"ledger": "ON"}})
+
+    assert system["cognition"]["ledger"] == "on"
+    assert (
+        service.save_system({"cognition": {"ledger": "maybe"}})["cognition"]["ledger"]
+        == "off"
+    )
+
+
 def test_cognition_tier_models_roundtrip_and_coerce(tmp_path: Path) -> None:
     service = RuntimeSettingsService(tmp_path / "settings")
 
@@ -76,6 +89,7 @@ def test_cognition_tier_models_roundtrip_and_coerce(tmp_path: Path) -> None:
         "router_level": "rules",
         "verify": "off",
         "escalate": "off",
+        "ledger": "off",
     }
     assert system["cognition"] == expected
     assert service.load_system(include_process_overrides=False)["cognition"] == expected
@@ -87,6 +101,7 @@ def test_cognition_tier_models_env_override(monkeypatch, tmp_path: Path) -> None
     monkeypatch.delenv("DEEPTUTOR_COGNITION_ROUTER_LEVEL", raising=False)
     monkeypatch.delenv("DEEPTUTOR_COGNITION_VERIFY", raising=False)
     monkeypatch.delenv("DEEPTUTOR_COGNITION_ESCALATE", raising=False)
+    monkeypatch.delenv("DEEPTUTOR_COGNITION_LEDGER", raising=False)
     service = RuntimeSettingsService(tmp_path / "settings")
     service.save_system({"cognition": {"fast_model": "saved-fast"}})
 
@@ -94,6 +109,7 @@ def test_cognition_tier_models_env_override(monkeypatch, tmp_path: Path) -> None
     monkeypatch.setenv("DEEPTUTOR_COGNITION_ROUTER_LEVEL", "full")
     monkeypatch.setenv("DEEPTUTOR_COGNITION_VERIFY", "deep")
     monkeypatch.setenv("DEEPTUTOR_COGNITION_ESCALATE", "deep")
+    monkeypatch.setenv("DEEPTUTOR_COGNITION_LEDGER", "on")
     system = service.load_system()
 
     assert system["cognition"]["deep_model"] == "deep-from-env"
@@ -101,6 +117,7 @@ def test_cognition_tier_models_env_override(monkeypatch, tmp_path: Path) -> None
     assert system["cognition"]["router_level"] == "full"
     assert system["cognition"]["verify"] == "deep"
     assert system["cognition"]["escalate"] == "deep"
+    assert system["cognition"]["ledger"] == "on"
 
 
 def test_cognition_block_survives_non_dict_garbage(tmp_path: Path) -> None:
@@ -114,4 +131,5 @@ def test_cognition_block_survives_non_dict_garbage(tmp_path: Path) -> None:
         "router_level": "rules",
         "verify": "off",
         "escalate": "off",
+        "ledger": "off",
     }

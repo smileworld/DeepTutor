@@ -17,6 +17,7 @@ from __future__ import annotations
 import logging
 from typing import TYPE_CHECKING, Any
 
+from .ledger import record_verification
 from .router import _parse_json_reply
 
 if TYPE_CHECKING:
@@ -192,13 +193,15 @@ async def verify_turn_answer(
         return None
 
     try:
-        return await verify_answer(
+        verdict = await verify_answer(
             question, text, language=_review_language(context), usage=usage
         )
     except Exception:
         # A reviewer outage must never fail the reviewed turn.
         logger.debug("cognition verify failed; skipping", exc_info=True)
-        return {"status": "skipped", "reason": "reviewer error"}
+        verdict = {"status": "skipped", "reason": "reviewer error"}
+    record_verification(context, verdict)
+    return verdict
 
 
 __all__ = ["verify_answer", "verify_turn_answer"]

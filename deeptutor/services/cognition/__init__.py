@@ -7,6 +7,11 @@ owns the LLM-facing part only.
 """
 
 from .escalation import escalation_model
+from .ledger import (
+    record_escalation,
+    record_route_decision,
+    record_verification,
+)
 from .router import CognitiveRouter, ROUTABLE_CAPABILITIES
 from .verifier import verify_answer, verify_turn_answer
 
@@ -14,6 +19,9 @@ __all__ = [
     "CognitiveRouter",
     "ROUTABLE_CAPABILITIES",
     "escalation_model",
+    "record_escalation",
+    "record_route_decision",
+    "record_verification",
     "verify_answer",
     "verify_turn_answer",
 ]
