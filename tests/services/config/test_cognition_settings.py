@@ -1,0 +1,52 @@
+"""Contract tests for the ``cognition`` system-settings block (Phase 1).
+
+Tier model names live under ``cognition`` in system settings, with
+``DEEPTUTOR_COGNITION_FAST_MODEL`` / ``DEEPTUTOR_COGNITION_DEEP_MODEL``
+process overrides. Defaults are blank strings — blank means "use the
+primary model".
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from deeptutor.services.config.runtime_settings import RuntimeSettingsService
+
+
+def test_cognition_tier_defaults_are_blank(tmp_path: Path) -> None:
+    service = RuntimeSettingsService(tmp_path / "settings")
+
+    system = service.load_system(include_process_overrides=False)
+
+    assert system["cognition"] == {"fast_model": "", "deep_model": ""}
+
+
+def test_cognition_tier_models_roundtrip_and_coerce(tmp_path: Path) -> None:
+    service = RuntimeSettingsService(tmp_path / "settings")
+
+    system = service.save_system({"cognition": {"fast_model": "mini-1", "deep_model": 123}})
+
+    expected = {"fast_model": "mini-1", "deep_model": "123"}
+    assert system["cognition"] == expected
+    assert service.load_system(include_process_overrides=False)["cognition"] == expected
+
+
+def test_cognition_tier_models_env_override(monkeypatch, tmp_path: Path) -> None:
+    monkeypatch.delenv("DEEPTUTOR_COGNITION_FAST_MODEL", raising=False)
+    monkeypatch.delenv("DEEPTUTOR_COGNITION_DEEP_MODEL", raising=False)
+    service = RuntimeSettingsService(tmp_path / "settings")
+    service.save_system({"cognition": {"fast_model": "saved-fast"}})
+
+    monkeypatch.setenv("DEEPTUTOR_COGNITION_DEEP_MODEL", "deep-from-env")
+    system = service.load_system()
+
+    assert system["cognition"]["deep_model"] == "deep-from-env"
+    assert system["cognition"]["fast_model"] == "saved-fast"
+
+
+def test_cognition_block_survives_non_dict_garbage(tmp_path: Path) -> None:
+    service = RuntimeSettingsService(tmp_path / "settings")
+
+    system = service.save_system({"cognition": "not-a-dict"})
+
+    assert system["cognition"] == {"fast_model": "", "deep_model": ""}

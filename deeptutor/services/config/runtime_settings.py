@@ -43,6 +43,15 @@ DEFAULT_SYSTEM_SETTINGS: dict[str, Any] = {
     # Conservative chat -> deep_question routing. Explicit requests only, and
     # callers can still pass config.auto_route=false for a single turn.
     "capability_routing_enabled": False,
+    # cognition: System 1 / System 2 model tiers. An unset tier falls back
+    # to the primary model (Settings > Language models), so single-model
+    # deployments keep working — same model, different budgets, never an
+    # error. DEEPTUTOR_COGNITION_FAST_MODEL / DEEPTUTOR_COGNITION_DEEP_MODEL
+    # are the deployment overrides.
+    "cognition": {
+        "fast_model": "",
+        "deep_model": "",
+    },
     # Which backend serves web_fetch calls (issue #2448): "local" (the
     # in-process extractor, default) or a registered remote backend such as
     # "deepseek". Read at call time so a change applies to the next fetch;
@@ -1057,6 +1066,13 @@ class RuntimeSettingsService:
             payload["sandbox_allow_subprocess"] = value
         if value := self._process_env_value("DEEPTUTOR_CAPABILITY_ROUTING_ENABLED"):
             payload["capability_routing_enabled"] = value
+        cognition = dict(payload.get("cognition") or {})
+        if value := self._process_env_value("DEEPTUTOR_COGNITION_FAST_MODEL"):
+            cognition["fast_model"] = value
+        if value := self._process_env_value("DEEPTUTOR_COGNITION_DEEP_MODEL"):
+            cognition["deep_model"] = value
+        if cognition:
+            payload["cognition"] = cognition
         if value := self._process_env_value("DEEPTUTOR_FETCH_BACKEND"):
             payload["web_fetch_backend"] = value
         if value := self._process_env_value("CHAT_ATTACHMENT_MAX_FILE_MB"):
@@ -1523,6 +1539,8 @@ class RuntimeSettingsService:
         )
         raw_source_filter = settings.get("web_search_source_filtering")
         source_filter = raw_source_filter if isinstance(raw_source_filter, dict) else {}
+        raw_cognition = settings.get("cognition")
+        cognition = raw_cognition if isinstance(raw_cognition, dict) else {}
         max_file_mb = _coerce_clamped_int(
             settings.get("chat_attachment_max_file_mb"),
             DEFAULT_SYSTEM_SETTINGS["chat_attachment_max_file_mb"],
@@ -1556,6 +1574,10 @@ class RuntimeSettingsService:
             "capability_routing_enabled": _coerce_bool(
                 settings.get("capability_routing_enabled"), False
             ),
+            "cognition": {
+                "fast_model": _string(cognition.get("fast_model")),
+                "deep_model": _string(cognition.get("deep_model")),
+            },
             "web_fetch_backend": _normalize_web_fetch_backend(settings.get("web_fetch_backend")),
             "web_search_source_filtering": {
                 "enabled": _coerce_bool(source_filter.get("enabled"), True),

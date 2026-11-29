@@ -58,7 +58,8 @@ async def reason(
                      observations) assembled by the caller.
         api_key:     LLM API key (falls back to global config).
         base_url:    LLM base URL (falls back to global config).
-        model:       Model name (falls back to global config).
+        model:       Model name (falls back to the cognition deep tier,
+                     which falls back to the global config's model).
         max_tokens:  Max output tokens (falls back to global config / agents.yaml).
         temperature: Sampling temperature (falls back to global config / agents.yaml).
         language:    Reply language (falls back to the current account preference).
@@ -70,6 +71,7 @@ async def reason(
     from deeptutor.services.llm import StreamOutcome, get_token_limit_kwargs
     from deeptutor.services.llm import stream as llm_stream
     from deeptutor.services.llm.config import get_llm_config
+    from deeptutor.services.llm.tiers import resolve_tier_model
     from deeptutor.services.prompt.language import append_language_directive
     from deeptutor.services.settings.interface_settings import get_response_language
 
@@ -80,7 +82,9 @@ async def reason(
         llm_cfg = get_llm_config()
         api_key = api_key or llm_cfg.api_key
         base_url = base_url or llm_cfg.base_url
-        model = model or llm_cfg.model
+        # cognition: the reason tool speaks for System 2 — resolve the deep
+        # tier, which falls back to the primary model when unconfigured.
+        model = model or resolve_tier_model("deep", config=llm_cfg)
     except ValueError:
         pass  # caller must supply explicitly
 
