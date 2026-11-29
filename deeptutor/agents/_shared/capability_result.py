@@ -40,6 +40,10 @@ async def emit_capability_result(
                 meta = {}
                 payload["metadata"] = meta
             meta["cost_summary"] = cs
+            # cognition: stage-attributed rows next to the legacy turn totals
+            breakdown = cs.get("breakdown")
+            if breakdown:
+                meta["cost_breakdown"] = breakdown
     from deeptutor.services.llm.metrics import current_usage
 
     collector = current_usage.get()
