@@ -17,6 +17,7 @@ from __future__ import annotations
 import logging
 from typing import TYPE_CHECKING, Any
 
+from .budget import BUDGET_REASON, optional_deep_call_allowed
 from .ledger import record_verification
 from .router import _parse_json_reply
 
@@ -191,6 +192,18 @@ async def verify_turn_answer(
     text = str(answer or "").strip()
     if not question or not text:
         return None
+
+    # cognition budget: a review is optional spending; decline visibly rather
+    # than silently running past the turn's ceiling.
+    allowed, spent = optional_deep_call_allowed(usage)
+    if not allowed:
+        verdict = {
+            "status": "skipped",
+            "reason": BUDGET_REASON,
+            "spent_usd": round(spent, 6),
+        }
+        record_verification(context, verdict)
+        return verdict
 
     try:
         verdict = await verify_answer(

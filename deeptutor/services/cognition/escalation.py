@@ -17,6 +17,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
+from .budget import optional_deep_call_allowed
+
 if TYPE_CHECKING:
     from deeptutor.core.context import UnifiedContext
 
@@ -29,13 +31,15 @@ def escalation_model(
     *,
     reason: str,
     llm_config: Any = None,
+    usage: Any = None,
 ) -> str | None:
     """Return the deep-tier model for the salvage call, or ``None``.
 
     ``None`` when escalation is off, the salvage was caused by an error, the
-    deep tier is unconfigured, it equals the model already in use, or the
-    settings/tier resolution fails — every one of which means "finish on the
-    configured model", exactly as before.
+    turn's cost already passed the optional-call budget, the deep tier is
+    unconfigured, it equals the model already in use, or the settings/tier
+    resolution fails — every one of which means "finish on the configured
+    model", exactly as before.
     """
     from deeptutor.services.config.runtime_settings import load_system_settings
 
@@ -48,6 +52,11 @@ def escalation_model(
     if str(cognition.get("escalate") or "off").strip().lower() != _DEEP_TIER:
         return None
     if reason != "budget":
+        return None
+
+    # cognition budget: escalation is optional spending too.
+    allowed, _spent = optional_deep_call_allowed(usage)
+    if not allowed:
         return None
 
     from deeptutor.services.llm.tiers import resolve_tier_model

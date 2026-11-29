@@ -6,6 +6,7 @@ persistence live in ``deeptutor.runtime.capability_routing``; this package
 owns the LLM-facing part only.
 """
 
+from .budget import BUDGET_REASON, optional_deep_call_allowed, spent_usd, turn_budget_usd
 from .escalation import escalation_model
 from .ledger import (
     record_escalation,
@@ -19,6 +20,10 @@ __all__ = [
     "CognitiveRouter",
     "ROUTABLE_CAPABILITIES",
     "escalation_model",
+    "BUDGET_REASON",
+    "optional_deep_call_allowed",
+    "spent_usd",
+    "turn_budget_usd",
     "record_escalation",
     "record_route_decision",
     "record_verification",

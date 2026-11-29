@@ -71,6 +71,12 @@ DEFAULT_SYSTEM_SETTINGS: dict[str, Any] = {
         # router accuracy can be measured on real traffic.
         # DEEPTUTOR_COGNITION_LEDGER is the deployment override.
         "ledger": "off",
+        # Per-turn ceiling in USD for OPTIONAL deep calls (verification and
+        # escalation). 0 disables the guardrail. When the turn's accumulated
+        # cost reaches the cap, those calls are declined with a visible
+        # "budget" reason; the answer itself is never touched.
+        # DEEPTUTOR_COGNITION_BUDGET_TURN_COST_USD is the deployment override.
+        "budget_turn_cost_usd": 0.0,
     },
     # Which backend serves web_fetch calls (issue #2448): "local" (the
     # in-process extractor, default) or a registered remote backend such as
@@ -625,6 +631,13 @@ def _normalize_cognition_ledger(value: Any) -> str:
     return mode if mode in ("off", "on") else "off"
 
 
+def _normalize_budget_cost(value: Any) -> float:
+    try:
+        return max(float(value), 0.0)
+    except (TypeError, ValueError):
+        return 0.0
+
+
 def _host_list(value: Any) -> list[str]:
     if isinstance(value, list):
         return [item for raw in value if (item := _string(raw).lower().rstrip("."))]
@@ -1119,6 +1132,8 @@ class RuntimeSettingsService:
             cognition["escalate"] = value
         if value := self._process_env_value("DEEPTUTOR_COGNITION_LEDGER"):
             cognition["ledger"] = value
+        if value := self._process_env_value("DEEPTUTOR_COGNITION_BUDGET_TURN_COST_USD"):
+            cognition["budget_turn_cost_usd"] = value
         if cognition:
             payload["cognition"] = cognition
         if value := self._process_env_value("DEEPTUTOR_FETCH_BACKEND"):
@@ -1631,6 +1646,9 @@ class RuntimeSettingsService:
                 "verify": _normalize_cognition_verify(cognition.get("verify")),
                 "escalate": _normalize_cognition_escalate(cognition.get("escalate")),
                 "ledger": _normalize_cognition_ledger(cognition.get("ledger")),
+                "budget_turn_cost_usd": _normalize_budget_cost(
+                    cognition.get("budget_turn_cost_usd")
+                ),
             },
             "web_fetch_backend": _normalize_web_fetch_backend(settings.get("web_fetch_backend")),
             "web_search_source_filtering": {

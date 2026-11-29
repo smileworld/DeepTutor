@@ -537,6 +537,7 @@ class AgentLoop:
             self.pipeline.model,
             reason=reason,
             llm_config=self.pipeline.llm_config,
+            usage=self.pipeline.usage,
         )
         if escalate_model:
             await self.stream.progress(
