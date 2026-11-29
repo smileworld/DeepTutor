@@ -22,6 +22,7 @@ def test_cognition_tier_defaults_are_blank(tmp_path: Path) -> None:
         "fast_model": "",
         "deep_model": "",
         "router_level": "rules",
+        "verify": "off",
     }
 
 
@@ -39,12 +40,29 @@ def test_cognition_router_level_normalizes(tmp_path: Path) -> None:
     )
 
 
+def test_cognition_verify_normalizes(tmp_path: Path) -> None:
+    service = RuntimeSettingsService(tmp_path / "settings")
+
+    system = service.save_system({"cognition": {"verify": "DEEP"}})
+
+    assert system["cognition"]["verify"] == "deep"
+    assert (
+        service.save_system({"cognition": {"verify": "always"}})["cognition"]["verify"]
+        == "off"
+    )
+
+
 def test_cognition_tier_models_roundtrip_and_coerce(tmp_path: Path) -> None:
     service = RuntimeSettingsService(tmp_path / "settings")
 
     system = service.save_system({"cognition": {"fast_model": "mini-1", "deep_model": 123}})
 
-    expected = {"fast_model": "mini-1", "deep_model": "123", "router_level": "rules"}
+    expected = {
+        "fast_model": "mini-1",
+        "deep_model": "123",
+        "router_level": "rules",
+        "verify": "off",
+    }
     assert system["cognition"] == expected
     assert service.load_system(include_process_overrides=False)["cognition"] == expected
 
@@ -58,11 +76,13 @@ def test_cognition_tier_models_env_override(monkeypatch, tmp_path: Path) -> None
 
     monkeypatch.setenv("DEEPTUTOR_COGNITION_DEEP_MODEL", "deep-from-env")
     monkeypatch.setenv("DEEPTUTOR_COGNITION_ROUTER_LEVEL", "full")
+    monkeypatch.setenv("DEEPTUTOR_COGNITION_VERIFY", "deep")
     system = service.load_system()
 
     assert system["cognition"]["deep_model"] == "deep-from-env"
     assert system["cognition"]["fast_model"] == "saved-fast"
     assert system["cognition"]["router_level"] == "full"
+    assert system["cognition"]["verify"] == "deep"
 
 
 def test_cognition_block_survives_non_dict_garbage(tmp_path: Path) -> None:
@@ -74,4 +94,5 @@ def test_cognition_block_survives_non_dict_garbage(tmp_path: Path) -> None:
         "fast_model": "",
         "deep_model": "",
         "router_level": "rules",
+        "verify": "off",
     }

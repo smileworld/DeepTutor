@@ -7,5 +7,6 @@ owns the LLM-facing part only.
 """
 
 from .router import CognitiveRouter, ROUTABLE_CAPABILITIES
+from .verifier import verify_answer, verify_turn_answer
 
-__all__ = ["CognitiveRouter", "ROUTABLE_CAPABILITIES"]
+__all__ = ["CognitiveRouter", "ROUTABLE_CAPABILITIES", "verify_answer", "verify_turn_answer"]

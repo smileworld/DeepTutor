@@ -1,0 +1,60 @@
+{"message": "What is a derivative?", "expect": "chat", "note": "concept explanation"}
+{"message": "Explain the Fourier transform intuitively", "expect": "chat", "note": "concept explanation"}
+{"message": "Why is the sky blue?", "expect": "chat", "note": "lookup"}
+{"message": "hey, how's it going?", "expect": "chat", "note": "casual"}
+{"message": "thanks!", "expect": "chat", "note": "casual"}
+{"message": "What did we talk about earlier?", "expect": "chat", "note": "follow-up"}
+{"message": "Can you rephrase that more simply?", "expect": "chat", "note": "follow-up"}
+{"message": "Quiz me on this chapter", "expect": "chat", "note": "interactive quiz, not question generation"}
+{"message": "考考我", "expect": "chat", "note": "interactive quiz zh"}
+{"message": "Start a quiz", "expect": "chat", "note": "interactive quiz"}
+{"message": "再解释一遍，简单点", "expect": "chat", "note": "follow-up zh"}
+{"message": "什么是导数？", "expect": "chat", "note": "concept explanation zh"}
+{"message": "Help me understand this paragraph: the mitochondria is the powerhouse of the cell.", "expect": "chat", "note": "explanation"}
+{"message": "What's the difference between TCP and UDP?", "expect": "chat", "note": "lookup"}
+{"message": "Summarize this page for me", "expect": "chat", "note": "summary"}
+{"message": "Translate this sentence to French: the book is on the table", "expect": "chat", "note": "translation"}
+{"message": "Practice more", "expect": "chat", "note": "ambiguous"}
+{"message": "I'm stuck on step 2", "expect": "chat", "note": "ambiguous follow-up"}
+{"message": "What does photosynthesis mean?", "expect": "chat", "note": "lookup"}
+{"message": "Give me a hint", "expect": "chat", "note": "interactive"}
+{"message": "继续", "expect": "chat", "note": "follow-up zh"}
+{"message": "这个公式什么意思？", "expect": "chat", "note": "explanation zh"}
+{"message": "How do I cite a paper in APA style?", "expect": "chat", "note": "lookup"}
+{"message": "Nice, that makes sense", "expect": "chat", "note": "casual"}
+{"message": "Tell me a joke about math", "expect": "chat", "note": "casual"}
+{"message": "Prove that sqrt(2) is irrational.", "expect": "deep_solve", "note": "formal proof"}
+{"message": "Derive the quadratic formula from completing the square, showing every step.", "expect": "deep_solve", "note": "multi-step derivation"}
+{"message": "Prove by induction that 1+2+...+n = n(n+1)/2.", "expect": "deep_solve", "note": "formal proof"}
+{"message": "Solve this system step by step: 3x + 2y = 12, x - y = 1, and verify the solution.", "expect": "deep_solve", "note": "verifiable step-by-step problem"}
+{"message": "Derive the closed-form of the Fibonacci sequence using generating functions.", "expect": "deep_solve", "note": "multi-step derivation"}
+{"message": "Prove that the sum of two odd numbers is even.", "expect": "deep_solve", "note": "formal proof"}
+{"message": "Walk me through proving the Pythagorean theorem rigorously.", "expect": "deep_solve", "note": "formal proof"}
+{"message": "推导 sin 和 cos 的和角公式，每一步都要写出来。", "expect": "deep_solve", "note": "multi-step derivation zh"}
+{"message": "用数学归纳法证明 2^n > n^2 对 n≥5 成立。", "expect": "deep_solve", "note": "formal proof zh"}
+{"message": "Find all real roots of x^4 - 5x^2 + 4 = 0 and check each one.", "expect": "deep_solve", "note": "verifiable problem"}
+{"message": "Prove that the harmonic series diverges.", "expect": "deep_solve", "note": "formal proof"}
+{"message": "Solve the recurrence T(n) = 2T(n/2) + n using the master theorem and verify by substitution.", "expect": "deep_solve", "note": "verifiable step-by-step"}
+{"message": "Show that the diagonal of a unit square is irrational.", "expect": "deep_solve", "note": "formal proof"}
+{"message": "严格证明 lim_{x->0} sin x / x = 1。", "expect": "deep_solve", "note": "formal proof zh"}
+{"message": "Factor x^3 - 6x^2 + 11x - 6 completely, showing the rational root test steps.", "expect": "deep_solve", "note": "verifiable step-by-step"}
+{"message": "Research the current literature on transformer architectures and write a cited synthesis.", "expect": "deep_research", "note": "explicit cited synthesis"}
+{"message": "Do a deep research report on the evidence for spaced repetition in learning, with citations.", "expect": "deep_research", "note": "explicit research report"}
+{"message": "Compile a referenced survey of CRISPR off-target detection methods from the last five years.", "expect": "deep_research", "note": "referenced survey"}
+{"message": "I need a thorough, cited research report comparing lithium-ion and solid-state batteries.", "expect": "deep_research", "note": "explicit cited report"}
+{"message": "做一份关于大语言模型幻觉缓解方法的深度研究报告，要带引用。", "expect": "deep_research", "note": "explicit research zh"}
+{"message": "Research and synthesize the latest peer-reviewed findings on intermittent fasting, cite sources.", "expect": "deep_research", "note": "explicit synthesis with sources"}
+{"message": "Write a literature review with citations on graph neural networks for drug discovery.", "expect": "deep_research", "note": "literature review"}
+{"message": "调查并综述近三年向量数据库的检索增强技术，附参考文献。", "expect": "deep_research", "note": "survey with references zh"}
+{"message": "Produce a well-sourced comparative analysis of renewable energy storage options, citing each claim.", "expect": "deep_research", "note": "sourced comparative analysis"}
+{"message": "Deep research: what does the evidence say about the effects of screen time on children? Cite studies.", "expect": "deep_research", "note": "explicit deep research"}
+{"message": "Please generate 3 quiz questions", "expect": "deep_question", "note": "rule-layer hit"}
+{"message": "generate quiz questions about photosynthesis", "expect": "deep_question", "note": "rule-layer hit"}
+{"message": "Create a 10-question practice set on organic chemistry nomenclature.", "expect": "deep_question", "note": "explicit reusable set, no rule match"}
+{"message": "Write a set of exam questions covering chapter 4.", "expect": "deep_question", "note": "explicit reusable set, no rule match"}
+{"message": "帮我出一套微积分测验题", "expect": "deep_question", "note": "rule-layer hit zh"}
+{"message": "生成一套考试题", "expect": "deep_question", "note": "rule-layer hit zh"}
+{"message": "出 5 道关于电磁感应的选择题，带答案。", "expect": "deep_question", "note": "explicit set zh, no rule match"}
+{"message": "Make a reusable question bank for SAT math.", "expect": "deep_question", "note": "reusable bank, no rule match"}
+{"message": "给我出一些练习题，用来考学生。", "expect": "deep_question", "note": "explicit set zh, no rule match"}
+{"message": "Produce a practice quiz with answers for the French Revolution unit.", "expect": "deep_question", "note": "explicit set, no rule match"}

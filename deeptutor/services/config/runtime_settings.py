@@ -56,6 +56,10 @@ DEFAULT_SYSTEM_SETTINGS: dict[str, Any] = {
         # on chat-default turns. Both require capability_routing_enabled.
         # DEEPTUTOR_COGNITION_ROUTER_LEVEL is the deployment override.
         "router_level": "rules",
+        # off = never verify (pre-cognition behaviour). deep = adversarially
+        # review deep-tier answers before the turn completes, on the deep
+        # model. DEEPTUTOR_COGNITION_VERIFY is the deployment override.
+        "verify": "off",
     },
     # Which backend serves web_fetch calls (issue #2448): "local" (the
     # in-process extractor, default) or a registered remote backend such as
@@ -595,6 +599,11 @@ def _normalize_cognition_router_level(value: Any) -> str:
     return level if level in ("rules", "full") else "rules"
 
 
+def _normalize_cognition_verify(value: Any) -> str:
+    mode = _string(value).lower()
+    return mode if mode in ("off", "deep") else "off"
+
+
 def _host_list(value: Any) -> list[str]:
     if isinstance(value, list):
         return [item for raw in value if (item := _string(raw).lower().rstrip("."))]
@@ -1083,6 +1092,8 @@ class RuntimeSettingsService:
             cognition["deep_model"] = value
         if value := self._process_env_value("DEEPTUTOR_COGNITION_ROUTER_LEVEL"):
             cognition["router_level"] = value
+        if value := self._process_env_value("DEEPTUTOR_COGNITION_VERIFY"):
+            cognition["verify"] = value
         if cognition:
             payload["cognition"] = cognition
         if value := self._process_env_value("DEEPTUTOR_FETCH_BACKEND"):
@@ -1592,6 +1603,7 @@ class RuntimeSettingsService:
                 "router_level": _normalize_cognition_router_level(
                     cognition.get("router_level")
                 ),
+                "verify": _normalize_cognition_verify(cognition.get("verify")),
             },
             "web_fetch_backend": _normalize_web_fetch_backend(settings.get("web_fetch_backend")),
             "web_search_source_filtering": {

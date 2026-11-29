@@ -323,6 +323,25 @@ class AgentLoop:
             if budget is not None:
                 payload["metadata"] = {"context_budget": budget}
         if self.pipeline.emit_result:
+            # cognition (Phase 3): adversarially review deep-tier answers
+            # before the turn completes. Off by default (cognition.verify);
+            # a skipped or failed review never blocks the answer.
+            from deeptutor.services.cognition.verifier import verify_turn_answer
+
+            verification = await verify_turn_answer(
+                self.context, outcome.final_text, usage=self.pipeline.usage
+            )
+            if verification is not None:
+                payload.setdefault("metadata", {})["verification"] = verification
+                await self.stream.progress(
+                    f"Answer verification: {verification.get('status', 'skipped')}",
+                    source=self.source,
+                    stage=self.stage,
+                    metadata={
+                        "trace_kind": "cognition_verify",
+                        "verification": verification,
+                    },
+                )
             await emit_capability_result(
                 self.stream,
                 payload,
