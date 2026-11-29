@@ -528,6 +528,23 @@ class AgentLoop:
             metadata={"trace_kind": "warning"},
         )
         self._append_loop_instruction(messages, self.pipeline._finish_exhausted_instruction())
+        # cognition (Phase 3): when System 1 exhausts its round budget, hand the
+        # final salvage call to the deep tier so System 2 finishes the turn.
+        from deeptutor.services.cognition.escalation import escalation_model
+
+        escalate_model = escalation_model(
+            self.context,
+            self.pipeline.model,
+            reason=reason,
+            llm_config=self.pipeline.llm_config,
+        )
+        if escalate_model:
+            await self.stream.progress(
+                f"Escalating the final answer to {escalate_model}",
+                source=self.source,
+                stage=self.stage,
+                metadata={"trace_kind": "cognition_escalation", "model": escalate_model},
+            )
         # The tools stay in the request, byte for byte what the last round
         # sent, so this round starts with the same prefix as the rest of the
         # turn: prompt caches key on tools, then system, then messages, and
@@ -548,6 +565,7 @@ class AgentLoop:
                     tool_schemas=finish_tools,
                     dispatch_tool_calls=False,
                     annotate_failure=False,
+                    model=escalate_model,
                 )
             except LLMError:
                 # Preserve structured provider/config errors (400/401/429,
@@ -891,6 +909,7 @@ class AgentLoop:
         tool_choice: str | None = None,
         dispatch_tool_calls: bool = True,
         annotate_failure: bool = True,
+        model: str | None = None,
     ) -> LLMCallResult:
         prepare = getattr(self.pipeline, "prepare_model_request", None)
         lesson_messages = await prepare(self.context, self.stream, messages) if prepare else []
@@ -925,11 +944,14 @@ class AgentLoop:
         # their own; without this the turn looks frozen (#2693 P0).
         self._attach_retry_observer(stage=stage, trace_meta=trace_meta)
 
+        # cognition: a per-call model override (deep-tier salvage) keeps the
+        # pipeline's client, tools and history; only the request model changes.
+        request_model = model or self.pipeline.model
         kwargs: dict[str, Any] = {
-            "model": self.pipeline.model,
+            "model": request_model,
             "messages": projected_messages,
             "stream": True,
-            **self.pipeline._completion_kwargs(max_tokens=max_tokens),
+            **self.pipeline._completion_kwargs(max_tokens=max_tokens, model=request_model),
         }
         wire_api = getattr(
             getattr(self.pipeline, "_client_config", None),
@@ -970,7 +992,7 @@ class AgentLoop:
             kwargs.get("tools"),
             {
                 "provider": self.pipeline.binding,
-                "model": self.pipeline.model,
+                "model": request_model,
                 "base_url": getattr(self.pipeline.llm_config, "base_url", None),
                 "wire_api": getattr(self.pipeline.llm_config, "wire_api", None),
             },
@@ -1456,6 +1478,7 @@ class AgentLoop:
             output_chars=output_chars,
             agent_name=self.source,  # cognition: per-stage usage attribution
             stage=stage,
+            model=request_model,
         )
 
         tool_calls = tool_acc.collected()

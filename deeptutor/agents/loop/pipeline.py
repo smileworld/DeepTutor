@@ -2409,10 +2409,12 @@ class AgenticLoopPipeline:
 
         return build_chain_client(self._client_config, owner_id=self._current_user_id())
 
-    def _completion_kwargs(self, max_tokens: int) -> dict[str, Any]:
+    def _completion_kwargs(self, max_tokens: int, *, model: str | None = None) -> dict[str, Any]:
+        # cognition: a per-call model override (deep-tier salvage) must get
+        # the token-limit key its own model family expects.
         return build_completion_kwargs(
             temperature=self._chat_temperature,
-            model=self.model,
+            model=model or self.model,
             max_tokens=max_tokens,
             binding=self.binding,
             reasoning_effort=self.reasoning_effort,

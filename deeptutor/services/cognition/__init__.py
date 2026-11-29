@@ -6,7 +6,14 @@ persistence live in ``deeptutor.runtime.capability_routing``; this package
 owns the LLM-facing part only.
 """
 
+from .escalation import escalation_model
 from .router import CognitiveRouter, ROUTABLE_CAPABILITIES
 from .verifier import verify_answer, verify_turn_answer
 
-__all__ = ["CognitiveRouter", "ROUTABLE_CAPABILITIES", "verify_answer", "verify_turn_answer"]
+__all__ = [
+    "CognitiveRouter",
+    "ROUTABLE_CAPABILITIES",
+    "escalation_model",
+    "verify_answer",
+    "verify_turn_answer",
+]

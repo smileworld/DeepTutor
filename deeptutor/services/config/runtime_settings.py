@@ -60,6 +60,11 @@ DEFAULT_SYSTEM_SETTINGS: dict[str, Any] = {
         # review deep-tier answers before the turn completes, on the deep
         # model. DEEPTUTOR_COGNITION_VERIFY is the deployment override.
         "verify": "off",
+        # off = the budget-exhausted salvage call stays on the configured
+        # model (pre-cognition behaviour). deep = hand that one tool-free
+        # call to the deep tier so System 2 finishes the turn.
+        # DEEPTUTOR_COGNITION_ESCALATE is the deployment override.
+        "escalate": "off",
     },
     # Which backend serves web_fetch calls (issue #2448): "local" (the
     # in-process extractor, default) or a registered remote backend such as
@@ -604,6 +609,11 @@ def _normalize_cognition_verify(value: Any) -> str:
     return mode if mode in ("off", "deep") else "off"
 
 
+def _normalize_cognition_escalate(value: Any) -> str:
+    mode = _string(value).lower()
+    return mode if mode in ("off", "deep") else "off"
+
+
 def _host_list(value: Any) -> list[str]:
     if isinstance(value, list):
         return [item for raw in value if (item := _string(raw).lower().rstrip("."))]
@@ -1094,6 +1104,8 @@ class RuntimeSettingsService:
             cognition["router_level"] = value
         if value := self._process_env_value("DEEPTUTOR_COGNITION_VERIFY"):
             cognition["verify"] = value
+        if value := self._process_env_value("DEEPTUTOR_COGNITION_ESCALATE"):
+            cognition["escalate"] = value
         if cognition:
             payload["cognition"] = cognition
         if value := self._process_env_value("DEEPTUTOR_FETCH_BACKEND"):
@@ -1604,6 +1616,7 @@ class RuntimeSettingsService:
                     cognition.get("router_level")
                 ),
                 "verify": _normalize_cognition_verify(cognition.get("verify")),
+                "escalate": _normalize_cognition_escalate(cognition.get("escalate")),
             },
             "web_fetch_backend": _normalize_web_fetch_backend(settings.get("web_fetch_backend")),
             "web_search_source_filtering": {
