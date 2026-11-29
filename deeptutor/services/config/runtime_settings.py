@@ -51,6 +51,11 @@ DEFAULT_SYSTEM_SETTINGS: dict[str, Any] = {
     "cognition": {
         "fast_model": "",
         "deep_model": "",
+        # rules = explicit-request regex routing only (pre-cognition
+        # behaviour). full additionally asks the fast-tier triage model
+        # on chat-default turns. Both require capability_routing_enabled.
+        # DEEPTUTOR_COGNITION_ROUTER_LEVEL is the deployment override.
+        "router_level": "rules",
     },
     # Which backend serves web_fetch calls (issue #2448): "local" (the
     # in-process extractor, default) or a registered remote backend such as
@@ -585,6 +590,11 @@ def _string(value: Any) -> str:
     return "" if value is None else str(value).strip()
 
 
+def _normalize_cognition_router_level(value: Any) -> str:
+    level = _string(value).lower()
+    return level if level in ("rules", "full") else "rules"
+
+
 def _host_list(value: Any) -> list[str]:
     if isinstance(value, list):
         return [item for raw in value if (item := _string(raw).lower().rstrip("."))]
@@ -1071,6 +1081,8 @@ class RuntimeSettingsService:
             cognition["fast_model"] = value
         if value := self._process_env_value("DEEPTUTOR_COGNITION_DEEP_MODEL"):
             cognition["deep_model"] = value
+        if value := self._process_env_value("DEEPTUTOR_COGNITION_ROUTER_LEVEL"):
+            cognition["router_level"] = value
         if cognition:
             payload["cognition"] = cognition
         if value := self._process_env_value("DEEPTUTOR_FETCH_BACKEND"):
@@ -1577,6 +1589,9 @@ class RuntimeSettingsService:
             "cognition": {
                 "fast_model": _string(cognition.get("fast_model")),
                 "deep_model": _string(cognition.get("deep_model")),
+                "router_level": _normalize_cognition_router_level(
+                    cognition.get("router_level")
+                ),
             },
             "web_fetch_backend": _normalize_web_fetch_backend(settings.get("web_fetch_backend")),
             "web_search_source_filtering": {

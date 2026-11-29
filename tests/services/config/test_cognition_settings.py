@@ -18,7 +18,25 @@ def test_cognition_tier_defaults_are_blank(tmp_path: Path) -> None:
 
     system = service.load_system(include_process_overrides=False)
 
-    assert system["cognition"] == {"fast_model": "", "deep_model": ""}
+    assert system["cognition"] == {
+        "fast_model": "",
+        "deep_model": "",
+        "router_level": "rules",
+    }
+
+
+def test_cognition_router_level_normalizes(tmp_path: Path) -> None:
+    service = RuntimeSettingsService(tmp_path / "settings")
+
+    system = service.save_system({"cognition": {"router_level": "FULL"}})
+
+    assert system["cognition"]["router_level"] == "full"
+    assert (
+        service.save_system({"cognition": {"router_level": "nonsense"}})["cognition"][
+            "router_level"
+        ]
+        == "rules"
+    )
 
 
 def test_cognition_tier_models_roundtrip_and_coerce(tmp_path: Path) -> None:
@@ -26,7 +44,7 @@ def test_cognition_tier_models_roundtrip_and_coerce(tmp_path: Path) -> None:
 
     system = service.save_system({"cognition": {"fast_model": "mini-1", "deep_model": 123}})
 
-    expected = {"fast_model": "mini-1", "deep_model": "123"}
+    expected = {"fast_model": "mini-1", "deep_model": "123", "router_level": "rules"}
     assert system["cognition"] == expected
     assert service.load_system(include_process_overrides=False)["cognition"] == expected
 
@@ -34,14 +52,17 @@ def test_cognition_tier_models_roundtrip_and_coerce(tmp_path: Path) -> None:
 def test_cognition_tier_models_env_override(monkeypatch, tmp_path: Path) -> None:
     monkeypatch.delenv("DEEPTUTOR_COGNITION_FAST_MODEL", raising=False)
     monkeypatch.delenv("DEEPTUTOR_COGNITION_DEEP_MODEL", raising=False)
+    monkeypatch.delenv("DEEPTUTOR_COGNITION_ROUTER_LEVEL", raising=False)
     service = RuntimeSettingsService(tmp_path / "settings")
     service.save_system({"cognition": {"fast_model": "saved-fast"}})
 
     monkeypatch.setenv("DEEPTUTOR_COGNITION_DEEP_MODEL", "deep-from-env")
+    monkeypatch.setenv("DEEPTUTOR_COGNITION_ROUTER_LEVEL", "full")
     system = service.load_system()
 
     assert system["cognition"]["deep_model"] == "deep-from-env"
     assert system["cognition"]["fast_model"] == "saved-fast"
+    assert system["cognition"]["router_level"] == "full"
 
 
 def test_cognition_block_survives_non_dict_garbage(tmp_path: Path) -> None:
@@ -49,4 +70,8 @@ def test_cognition_block_survives_non_dict_garbage(tmp_path: Path) -> None:
 
     system = service.save_system({"cognition": "not-a-dict"})
 
-    assert system["cognition"] == {"fast_model": "", "deep_model": ""}
+    assert system["cognition"] == {
+        "fast_model": "",
+        "deep_model": "",
+        "router_level": "rules",
+    }

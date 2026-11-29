@@ -11,7 +11,7 @@ import uuid
 
 from deeptutor.core.stream import StreamEvent, StreamEventType
 from deeptutor.core.turn_request import TurnRequest
-from deeptutor.runtime.capability_routing import route_explicit_quiz_request
+from deeptutor.runtime.capability_routing import route_cognitive_turn
 from deeptutor.services.session.protocol import (
     SUBMISSION_ASSISTANT_FIELD,
     SUBMISSION_PREVIOUS_TURN_FIELD,
@@ -370,7 +370,10 @@ class TurnRequestPreparer:
             else preferences.get("workspace_mode"),
             capability=requested_capability,
         )
-        capability_route = route_explicit_quiz_request(
+        # cognition: generalized routing — rule layer first, then fast-tier
+        # triage when cognition.router_level == "full". Defaults preserve
+        # the pre-cognition behaviour exactly (rules-only, same guards).
+        capability_route = await route_cognitive_turn(
             payload.get("content"),
             requested_capability,
             enabled=routing_enabled,
