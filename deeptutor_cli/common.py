@@ -847,6 +847,7 @@ def build_turn_request(
     config_json: str | None,
     notebook_refs: list[str],
     history_refs: list[str],
+    auto_route: bool | None = None,
 ) -> TurnRequest:
     config = parse_json_object(config_json)
     config.update(parse_config_items(config_items))
@@ -858,6 +859,7 @@ def build_turn_request(
         knowledge_bases=knowledge_bases,
         language=language,
         config=config,
+        auto_route=auto_route,
         notebook_references=parse_notebook_references(notebook_refs),
         history_references=[item.strip() for item in history_refs if item.strip()],
     )

@@ -34,6 +34,8 @@ installation before deciding to reinstall it.
 
 - [Architecture and source owners](ARCHITECTURE.md): entry points, durable
   turns, frontend boundaries and configuration.
+- [Cognition layer](COGNITION.md): System 1 + System 2 routing, verification,
+  escalation, answer cache, decision ledger and turn budgets.
 - [Tools and capabilities](TOOLS_AND_CAPABILITIES.md): single-shot tools,
   turn-owning pipelines, context gates and result envelopes.
 - [Modules](MODULES.md): distribution ownership, installation and lifecycle.

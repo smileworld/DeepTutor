@@ -334,7 +334,11 @@ class AgentLoop:
             if verification is not None:
                 payload.setdefault("metadata", {})["verification"] = verification
                 await self.stream.progress(
-                    f"Answer verification: {verification.get('status', 'skipped')}",
+                    self.pipeline._t(
+                        "notices.cognition_verify_status",
+                        default="Answer verification: {status}",
+                        status=str(verification.get("status", "skipped")),
+                    ),
                     source=self.source,
                     stage=self.stage,
                     metadata={
@@ -541,7 +545,11 @@ class AgentLoop:
         )
         if escalate_model:
             await self.stream.progress(
-                f"Escalating the final answer to {escalate_model}",
+                self.pipeline._t(
+                    "notices.cognition_escalation",
+                    default="Escalating the final answer to {model}.",
+                    model=escalate_model,
+                ),
                 source=self.source,
                 stage=self.stage,
                 metadata={"trace_kind": "cognition_escalation", "model": escalate_model},

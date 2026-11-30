@@ -98,6 +98,14 @@ def run_capability(
         None, "--config-json", help="Capability config as JSON."
     ),
     fmt: str = typer.Option("rich", "--format", "-f", help="Output format: rich | json."),
+    auto_route: bool | None = typer.Option(
+        None,
+        "--auto-route/--no-auto-route",
+        help=(
+            "One-turn cognitive routing for this turn (default: follow the "
+            "capability_routing_enabled setting)."
+        ),
+    ),
 ) -> None:
     """Run any capability in a single turn (agent-first entry point)."""
     from deeptutor.app import DeepTutorApp
@@ -115,6 +123,7 @@ def run_capability(
         config_json=config_json,
         notebook_refs=notebook_ref,
         history_refs=history_ref,
+        auto_route=auto_route,
     )
     client = DeepTutorApp(workspace_id=workspace) if workspace is not None else DeepTutorApp()
     maybe_run(run_turn_and_render(app=client, request=request, fmt=fmt))

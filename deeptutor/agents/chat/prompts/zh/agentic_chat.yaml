@@ -155,6 +155,8 @@ notices:
   ask_questions_fallback_prompt: "我最需要了解的目标或限制条件是什么？"
   image_fallback: "当前模型不支持图片输入；将去除图片后重试。"
   empty_final_response: "未能从模型输出中得到有效回答。请重试或缩小问题范围。"
+  cognition_verify_status: "回答校验：{status}"
+  cognition_escalation: "探索轮次预算已用尽；最终回答升级由 {model} 完成。"
   reasoning_only_final_response: "模型产生了内部推理，但没有可用回答。请重试或缩小问题范围。"
   empty_finish_nudged: "模型这一轮只有内部推理，已提示其继续执行。"
   reasoning_progress: "模型仍在进行内部推理，尚未生成回答或执行工具。"
