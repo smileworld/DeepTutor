@@ -2407,7 +2407,14 @@ class AgenticLoopPipeline:
         # the loop advances on a pre-output failure (issue #2693 P1).
         from deeptutor.runtime.agentic.chain_client import build_chain_client
 
-        return build_chain_client(self._client_config, owner_id=self._current_user_id())
+        # cognition: exact-match answer cache at the client boundary; the
+        # client comes back untouched unless cognition.cache is on. Wrapping the
+        # chain client keeps failover intact on a cache miss (in-place wrapper).
+        from deeptutor.services.cognition.cache import maybe_wrap_client
+
+        return maybe_wrap_client(
+            build_chain_client(self._client_config, owner_id=self._current_user_id())
+        )
 
     def _completion_kwargs(self, max_tokens: int, *, model: str | None = None) -> dict[str, Any]:
         # cognition: a per-call model override (deep-tier salvage) must get

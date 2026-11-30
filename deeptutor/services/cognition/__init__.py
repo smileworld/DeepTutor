@@ -7,6 +7,7 @@ owns the LLM-facing part only.
 """
 
 from .budget import BUDGET_REASON, optional_deep_call_allowed, spent_usd, turn_budget_usd
+from .cache import cache_enabled, eligible, lookup, maybe_wrap_client, request_key, store
 from .escalation import escalation_model
 from .ledger import (
     record_escalation,
@@ -24,6 +25,12 @@ __all__ = [
     "optional_deep_call_allowed",
     "spent_usd",
     "turn_budget_usd",
+    "cache_enabled",
+    "eligible",
+    "lookup",
+    "maybe_wrap_client",
+    "request_key",
+    "store",
     "record_escalation",
     "record_route_decision",
     "record_verification",

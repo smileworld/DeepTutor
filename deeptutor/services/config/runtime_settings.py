@@ -77,6 +77,12 @@ DEFAULT_SYSTEM_SETTINGS: dict[str, Any] = {
         # "budget" reason; the answer itself is never touched.
         # DEEPTUTOR_COGNITION_BUDGET_TURN_COST_USD is the deployment override.
         "budget_turn_cost_usd": 0.0,
+        # off = no answer cache (pre-cognition behaviour). on = exact-match
+        # cache for tool-free, reasoning-free, single-user-turn chat requests,
+        # replayed at the LLM client boundary (one call, zero tokens). Entries
+        # live in cognition_cache.sqlite3 in the user root and expire after
+        # 7 days. DEEPTUTOR_COGNITION_CACHE is the deployment override.
+        "cache": "off",
     },
     # Which backend serves web_fetch calls (issue #2448): "local" (the
     # in-process extractor, default) or a registered remote backend such as
@@ -627,6 +633,7 @@ def _normalize_cognition_escalate(value: Any) -> str:
 
 
 def _normalize_cognition_ledger(value: Any) -> str:
+    # off|on switch shared by the ledger and the answer cache.
     mode = _string(value).lower()
     return mode if mode in ("off", "on") else "off"
 
@@ -1134,6 +1141,8 @@ class RuntimeSettingsService:
             cognition["ledger"] = value
         if value := self._process_env_value("DEEPTUTOR_COGNITION_BUDGET_TURN_COST_USD"):
             cognition["budget_turn_cost_usd"] = value
+        if value := self._process_env_value("DEEPTUTOR_COGNITION_CACHE"):
+            cognition["cache"] = value
         if cognition:
             payload["cognition"] = cognition
         if value := self._process_env_value("DEEPTUTOR_FETCH_BACKEND"):
@@ -1649,6 +1658,7 @@ class RuntimeSettingsService:
                 "budget_turn_cost_usd": _normalize_budget_cost(
                     cognition.get("budget_turn_cost_usd")
                 ),
+                "cache": _normalize_cognition_ledger(cognition.get("cache")),
             },
             "web_fetch_backend": _normalize_web_fetch_backend(settings.get("web_fetch_backend")),
             "web_search_source_filtering": {
