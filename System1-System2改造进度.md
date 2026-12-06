@@ -5,7 +5,7 @@
 
 ## 一句话结论
 
-计划的 **Phase 0–5 全部落地**：Phase 4 的账本先验回流（`deeptutor cognition distill`）与 Phase 5 的全部产品面——成本护栏、CLI 单轮路由入口、i18n 文案、手册页、Web composer 的 Auto 模式、trace 面板的认知事件呈现——均已提交；11 个代码提交，本改造约 5600 行（约一半是测试与评估样本）。认知路由器、对抗式验证器、轮内升级、决策账本、答案缓存、预算护栏、先验回流今天起真实可用：全部默认关闭、开启即生效、关闭时行为与上游逐字节一致。仅剩需要真实模型的 live 评估。
+计划的 **Phase 0–5 全部落地**：Phase 4 的账本先验回流（`deeptutor cognition distill`）与 Phase 5 的全部产品面——成本护栏、CLI 单轮路由入口、i18n 文案、手册页、Web composer 的 Auto 模式、trace 面板的认知事件呈现——均已提交；11 个代码提交，本改造约 5600 行（约一半是测试与评估样本）。认知路由器、对抗式验证器、轮内升级、决策账本、答案缓存、预算护栏、先验回流今天起真实可用：全部默认关闭、开启即生效、关闭时行为与上游逐字节一致。本机灰度数据收集已启动（两周后自动蒸馏），上游化候选 1 的 PR 分支已备好；仅剩 live 评估需要真实模型环境。
 
 ## 提交清单
 
@@ -79,8 +79,8 @@ python scripts/cognition_eval.py --rules-only           # 无需模型
 ## 未完成 / 下一步（按优先级）
 
 1. **Live golden set 评估**：在配置模型的机器上跑 `python scripts/cognition_eval.py --min-accuracy 0.85`，拿到 full 档准确率、triage p50/p95 与首批账本数据；根据混淆对调 prompt 或阈值（`_TRIAGE_MIN_CONFIDENCE = 0.75`）。
-2. **先验回流首批数据**：账本灰度积累 ≥2 周后执行 `deeptutor cognition distill --days 14`，对照 `scripts/cognition_eval.py` 观察先验注入对 triage 准确率的影响。
-3. **上游化**：PR 候选 1 = `UsageTracker` 归因（最易被接受）；候选 2 = manifest 可选字段；候选 3 = 路由泛化 RFC。
+2. **先验回流首批数据**（已启动）：本机运行时已写入灰度组合（`capability_routing_enabled=true` + `router_level=rules` + `ledger=on`，其余保持 off），从下次使用开始积累决策；已排定 2026-12-20 09:30 自动执行 `cognition distill --days 14` 并汇报（任务「认知先验蒸馏（账本两周数据）」，可随时取消）。
+3. **上游化**（候选 1 已备好）：分支 `upstream/usage-attribution`（v1.7.4 + 干净单提交，7 文件 +395/−7，零内部标记，分支上 295 测试全绿）；三候选的规格/PR 草稿见 [上游化PR准备.md](<上游化PR准备.md>)；候选 2 待实现、候选 3 先提 RFC。
 4. 汇报后若方向认可：考虑各开关在 1.8.x 的灰度默认值（建议首个灰度组合：`router_level=rules` + `ledger=on` + `budget_turn_cost_usd=0.2`，零 LLM 额外成本且开始积累数据）。
 
 ## 分支与同步状态
