@@ -58,10 +58,32 @@ percentiles. The rules layer is deterministic and covered by CI
 A live full-level run needs a configured model and writes its decisions to
 the ledger when enabled.
 
+## Learning loop: ledger → priors
+
+The decision ledger is hash-only, so the priors it can teach are
+capability-level aggregates — which requested capability ends up where
+and how confident the triage was — never content-level rules:
+
+```bash
+deeptutor cognition stats --days 7          # aggregate the window
+deeptutor cognition distill --days 7        # write priors into L2 chat memory
+```
+
+`distill` deterministically (no LLM call) replaces the ``Routing priors``
+section of the L2 chat memory doc — one entry per line, snapshot-ref'd to
+``cognition.sqlite3``. The triage prompt then reads that section as a
+reference-only hint ("prior routing outcomes on this account"), which
+calibrates confidence for repeated routing patterns. Every step degrades
+to "no priors": an empty window writes nothing, store errors are
+swallowed, and the L2 consolidator may prune the section at any time
+(re-run ``distill`` to refresh). Without priors the triage prompt is
+byte-identical to the pre-priors one.
+
 ## Privacy contracts
 
 - The decision ledger stores message **hashes and lengths**, never text;
-  review issues are counted, not stored.
+  review issues are counted, not stored. Routing priors inherit this:
+  they are capability-level statistics only.
 - The answer cache stores the answer text itself — it is the user's own data,
   in the per-account user root, with the same lifetime rules as session
   history.
