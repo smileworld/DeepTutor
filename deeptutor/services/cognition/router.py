@@ -16,6 +16,7 @@ import re
 from typing import Any
 
 from .prompts import TRIAGE_PROMPTS
+from .priors import read_priors
 
 logger = logging.getLogger(__name__)
 
@@ -75,6 +76,11 @@ class CognitiveRouter:
         llm_cfg = get_llm_config()
         model = resolve_tier_model("fast", config=llm_cfg)
         prompt = TRIAGE_PROMPTS[language or _prompt_language(text)]
+        # cognition: reference-only priors distilled from the decision ledger
+        # (capability-level stats; never message content). Silent fallback.
+        priors_hint = read_priors()
+        if priors_hint:
+            prompt = f"{prompt}\nPrior routing outcomes on this account (reference only):\n{priors_hint}\n"
 
         # Same request shape as the reason tool: temperature 0, capped output,
         # and the provider-appropriate token-limit key.

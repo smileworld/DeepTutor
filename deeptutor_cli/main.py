@@ -14,6 +14,7 @@ from deeptutor.runtime.mode import RunMode, set_mode
 
 from .chat import register as register_chat
 from .common import build_turn_request, console, maybe_run
+from .cognition_cmd import register as register_cognition
 from .config_cmd import register as register_config
 from .doctor import register as register_doctor
 from .init_cmd import register as register_init
@@ -72,6 +73,11 @@ register_init(app)
 module_app = typer.Typer(help="Install, remove and inspect optional modules.")
 app.add_typer(module_app, name="module")
 register_module(module_app)
+
+# cognition: ledger inspection and prior distillation (Phase 4 learning loop)
+cognition_app = typer.Typer(help="Inspect the cognition decision ledger.")
+app.add_typer(cognition_app, name="cognition")
+register_cognition(cognition_app)
 
 
 @app.command("run")
