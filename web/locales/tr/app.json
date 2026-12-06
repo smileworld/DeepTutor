@@ -6913,5 +6913,6 @@
   "partners.invocationDeclined": "Reddedildi",
   "Edit materials": "Materyalleri düzenle",
   "Changes apply from the next turn. Modules and progress are unchanged.": "Değişiklikler bir sonraki turdan itibaren geçerli olur. Modüller ve ilerleme değişmez.",
-  "Some attached materials are no longer available and will be removed when you save:": "Bazı ekli materyaller artık kullanılamıyor ve kaydettiğinizde kaldırılacak:"
+  "Some attached materials are no longer available and will be removed when you save:": "Bazı ekli materyaller artık kullanılamıyor ve kaydettiğinizde kaldırılacak:",
+  "Route each turn to the right depth automatically": "Her istek için uygun işleme derinliğini otomatik seçer"
 }

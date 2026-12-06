@@ -93,6 +93,20 @@ test("waiting-input replies stay commands and runtime config cannot leak into ca
   assert.equal("subagent_consult_budget" in (wire.config ?? {}), false);
 });
 
+test("the auto picker alias rides the wire as chat + one-turn routing", () => {
+  // "auto" is a deliberately removed capability name on the backend; the
+  // alias resolves before anything reaches the wire.
+  const auto = buildStartTurnInput({ content: "help me choose", capability: "auto" });
+  assert.equal(auto.capability, "chat");
+  assert.equal(auto.auto_route, true);
+
+  const explicit = buildStartTurnInput({ content: "hi", capability: "auto", autoRoute: false });
+  assert.equal(explicit.auto_route, false);
+
+  const plain = buildStartTurnInput({ content: "hi", capability: "chat" });
+  assert.equal(plain.auto_route, null);
+});
+
 test("optional routing fields preserve omitted versus explicit null", () => {
   const omitted = buildStartTurnInput({ content: "append" });
   const explicit = buildStartTurnInput({

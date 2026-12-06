@@ -966,6 +966,21 @@ function hasExpandableContent(
 /*  Inline trace rows                                                  */
 /* ------------------------------------------------------------------ */
 
+function cognitionNoticeChip(
+  meta: TraceMetadata,
+): { text: string; mono: boolean } | null {
+  if (meta.trace_kind === "cognition_verify") {
+    const verdict = meta.verification as { status?: unknown } | undefined;
+    const status = String(verdict?.status ?? "").trim();
+    return status ? { text: status, mono: false } : null;
+  }
+  if (meta.trace_kind === "cognition_escalation") {
+    const model = String(meta.model ?? "").trim();
+    return model ? { text: model, mono: true } : null;
+  }
+  return null;
+}
+
 /**
  * One trace = one Claude-style flat activity line in the message flow:
  * a small icon + the meaningful text of this step (reasoning / narration,
@@ -1004,6 +1019,11 @@ function TraceRowItem({
 
   const isToolRow = kind === "tool_planning" || group === "tool_call";
   const isChatRound = kind === "agent_loop_round";
+  // One-shot cognition decisions (verification verdict, model escalation):
+  // backend-localized progress lines with no call of their own, grouped in
+  // selectors.ts under their trace_kind.
+  const isCognitionNotice =
+    !kind && String(meta.trace_kind || "").startsWith("cognition_");
   const isRetrieve = role === "retrieve";
   // The model's own text-form deliberation — chat-loop reasoning/narration and
   // pipeline "Thought"/"Plan" rounds. Unlike a tool call (whose result is
@@ -1103,6 +1123,15 @@ function TraceRowItem({
     // reasoning now trails the label as this row's content, same as a query
     // trails a search.
     headline = header;
+  } else if (isCognitionNotice) {
+    // The notice text is already in the user's language from the backend;
+    // the metadata supplies the status chip.
+    const notice = [...callEvents]
+      .reverse()
+      .map((event) => event.content.trim())
+      .find(Boolean);
+    headline = notice || header;
+    chip = cognitionNoticeChip(meta);
   } else {
     headline = header;
   }

@@ -6949,5 +6949,6 @@
   "partners.invocationDeclined": "Відхилено",
   "Edit materials": "Редагувати матеріали",
   "Changes apply from the next turn. Modules and progress are unchanged.": "Зміни застосуються з наступного ходу. Модулі та прогрес не зміняться.",
-  "Some attached materials are no longer available and will be removed when you save:": "Деякі прикріплені матеріали більше недоступні й будуть видалені після збереження:"
+  "Some attached materials are no longer available and will be removed when you save:": "Деякі прикріплені матеріали більше недоступні й будуть видалені після збереження:",
+  "Route each turn to the right depth automatically": "Автоматично обирає потрібну глибину опрацювання для кожного запиту"
 }

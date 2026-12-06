@@ -49,6 +49,12 @@ function capabilityConfig(input: StartTurnInput): Record<string, unknown> {
 }
 
 export function buildStartTurnInput(input: StartTurnInput): StartTurnCommand {
+  // "auto" is a picker-side alias: the chat capability plus one-turn routing
+  // (request_preparer's auto_route). Never sent to the backend as a name —
+  // it is a deliberately removed capability there.
+  const isAutoCapability = input.capability === "auto";
+  const capability = isAutoCapability ? "chat" : input.capability;
+  const autoRoute = input.autoRoute ?? (isAutoCapability ? true : null);
   if (!input.content.trim() && !input.attachments?.length) {
     invalid("Turn content must not be empty");
   }
@@ -73,7 +79,7 @@ export function buildStartTurnInput(input: StartTurnInput): StartTurnCommand {
     ...(input.workspaceId !== undefined ? { workspace_id: input.workspaceId } : {}),
     content: input.content,
     ...(input.clientSubmissionId ? { client_submission_id: input.clientSubmissionId } : {}),
-    capability: input.capability === undefined ? "chat" : input.capability,
+    capability: capability === undefined ? "chat" : capability,
     session_id: input.sessionId ?? null,
     tools: input.tools ?? null,
     knowledge_bases: input.knowledgeBases ?? [],
@@ -125,7 +131,7 @@ export function buildStartTurnInput(input: StartTurnInput): StartTurnCommand {
     ...(input.consultPartnerId ? { consult_partner_id: input.consultPartnerId } : {}),
     ...(input.partnerDiscussionGroupId ? { partner_discussion_group_id: input.partnerDiscussionGroupId } : {}),
     ...(input.answerBy ? { answer_by: input.answerBy } : {}),
-    auto_route: input.autoRoute ?? null,
+    auto_route: autoRoute ?? null,
     ...(input.capabilityOnce ? { capability_once: true } : {}),
   });
 }

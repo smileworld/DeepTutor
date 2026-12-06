@@ -14,6 +14,7 @@ import {
   Microscope,
   PenLine,
   Sparkles,
+  Wand2,
   type LucideIcon,
 } from "lucide-react";
 
@@ -65,6 +66,23 @@ export interface ChatCapabilityDef extends CapabilityDef {
 
 /** Authoritative capability catalog shared by Home and learning workspaces. */
 export const CHAT_CAPABILITIES: ChatCapabilityDef[] = [
+  {
+    value: "auto",
+    label: "Auto",
+    description: "Route each turn to the right depth automatically",
+    icon: Wand2,
+    allowedTools: [
+      "brainstorm",
+      "geogebra_analysis",
+      "web_search",
+      "exec",
+      "reason",
+      "paper_search",
+      "imagegen",
+      "videogen",
+    ],
+    defaultTools: [],
+  },
   {
     value: "",
     label: "Chat",
@@ -183,10 +201,15 @@ export const WORKSPACE_CHAT_CAPABILITIES = CHAT_CAPABILITIES.filter(
 );
 
 export function getChatCapability(value: string | null): ChatCapabilityDef {
+  const match = CHAT_CAPABILITIES.find(
+    (capability) => capability.value === (value || ""),
+  );
+  if (match) return match;
+  // Unknown ids present as Chat, never as whatever happens to sit first in
+  // the catalog (the "auto" alias lives at the top).
   return (
-    CHAT_CAPABILITIES.find(
-      (capability) => capability.value === (value || ""),
-    ) ?? CHAT_CAPABILITIES[0]
+    CHAT_CAPABILITIES.find((capability) => capability.value === "") ??
+    CHAT_CAPABILITIES[0]
   );
 }
 
@@ -215,7 +238,7 @@ export function mergeCapabilityPresentations(
     CHAT_CAPABILITIES.map((entry) => [entry.value || "chat", entry] as const),
   );
 
-  return capabilities
+  const merged = capabilities
     .filter((capability) => capability.available)
     .map((capability) => {
       const known = byId.get(capability.id);
@@ -251,6 +274,21 @@ export function mergeCapabilityPresentations(
         defaultTools: [],
       };
     });
+
+  // "auto" is a client-side alias — chat plus one-turn routing (auto_route)
+  // — and the backend never registers it as a capability, so the picker only
+  // sees it if it is merged in here.
+  const auto = byId.get("auto");
+  return auto
+    ? [
+        {
+          ...auto,
+          allowedTools: [...auto.allowedTools],
+          defaultTools: [...auto.defaultTools],
+        },
+        ...merged,
+      ]
+    : merged;
 }
 
 export function visibleCapabilityPresentations(

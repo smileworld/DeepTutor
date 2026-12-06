@@ -49,7 +49,7 @@ test("the catalog still resolves the tutor loop when the backend offers it", () 
   // Excluded from the menus above, but the pinned workspace looks it up by id
   // and needs its real presentation (icon, label, tool list) — not the
   // "unknown extension" fallback.
-  const [resolved] = mergeCapabilityPresentations([
+  const resolved = mergeCapabilityPresentations([
     {
       id: MASTERY_CAPABILITY_VALUE,
       kind: "capability",
@@ -57,8 +57,9 @@ test("the catalog still resolves the tutor loop when the backend offers it", () 
       manifest: null,
       configSchema: null,
     },
-  ]);
+  ]).find((item) => item.value === MASTERY_CAPABILITY_VALUE);
 
+  assert.ok(resolved);
   assert.equal(resolved.value, MASTERY_CAPABILITY_VALUE);
   assert.ok(resolved.allowedTools.includes("web_search"));
   assert.ok(resolved.allowedTools.length > 2);

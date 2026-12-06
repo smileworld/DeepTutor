@@ -67,6 +67,10 @@ export interface TraceMetadata {
   subagent_name?: string;
   consult_index?: number;
   subagent_merge_id?: string;
+  /** Cognition: the verification verdict on ``cognition_verify`` events. */
+  verification?: Record<string, unknown>;
+  /** Cognition: the model an escalation handed the salvage call to. */
+  model?: string;
 }
 
 export type ResearchStageId =

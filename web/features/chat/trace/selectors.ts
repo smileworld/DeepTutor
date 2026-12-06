@@ -99,8 +99,20 @@ export function isTracePending(events: StreamEvent[]): boolean {
 export function groupTraceEvents(events: StreamEvent[]): TraceItem[] {
   const groups = new Map<string, StreamEvent[]>();
   for (const event of events) {
-    const callId = String(getTraceMeta(event).call_id || "");
-    if (!callId) continue;
+    const meta = getTraceMeta(event);
+    const callId = String(meta.call_id || "");
+    if (!callId) {
+      // Cognition notices (verification verdict, model escalation) are one-shot
+      // progress lines with no call of their own; group them under their
+      // trace_kind so the activity feed shows one row per decision.
+      const traceKind = String(meta.trace_kind || "");
+      if (event.type === "progress" && traceKind.startsWith("cognition_")) {
+        const existing = groups.get(traceKind);
+        if (existing) existing.push(event);
+        else groups.set(traceKind, [event]);
+      }
+      continue;
+    }
     const group = groups.get(callId);
     if (group) group.push(event);
     else groups.set(callId, [event]);

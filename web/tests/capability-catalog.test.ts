@@ -59,10 +59,11 @@ test("unknown available extensions receive a generic presentation", () => {
       ],
     }),
   );
-  assert.equal(merged[0].value, "");
-  assert.equal(merged[1].value, "proof_coach");
-  assert.equal(merged[1].label, "Proof Coach");
-  assert.equal(merged[1].description, "Checks a proof step by step");
+  assert.equal(merged[0].value, "auto");
+  assert.equal(merged[1].value, "");
+  assert.equal(merged[2].value, "proof_coach");
+  assert.equal(merged[2].label, "Proof Coach");
+  assert.equal(merged[2].description, "Checks a proof step by step");
   assert.equal(
     merged.some((item) => item.value === "offline_plugin"),
     false,
@@ -104,7 +105,7 @@ test("home capability menu uses the curated order and workspace boundaries", () 
     visible
       .filter((capability) => !capability.secondary)
       .map((capability) => capability.value),
-    ["", "ask_questions", "deep_question"],
+    ["auto", "", "ask_questions", "deep_question"],
   );
   assert.deepEqual(
     visible
@@ -125,6 +126,13 @@ test("catalog merging returns isolated turn presentation objects", () => {
   const secondLength = second[0].allowedTools.length;
   first[0].allowedTools.length = 0;
   assert.equal(second[0].allowedTools.length, secondLength);
+});
+
+test("the auto alias is offered even when the server registers nothing", () => {
+  // "auto" never exists as a backend capability; it is a client-side alias
+  // for chat plus one-turn routing, so it is merged in unconditionally.
+  const merged = mergeCapabilityPresentations([]);
+  assert.deepEqual(merged.map((item) => item.value), ["auto"]);
 });
 
 test("safe schema fields are normalized and unknown fields are rejected", () => {

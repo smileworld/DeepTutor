@@ -143,3 +143,31 @@ test("streaming mode follows the latest meaningful event", () => {
   );
   assert.equal(detectStreamingMode([], true, false), "responded");
 });
+
+test("cognition notices group by trace_kind without a call id", () => {
+  // Verification verdicts and escalations are one-shot progress lines with
+  // no call of their own; they surface as one row per decision instead of
+  // being dropped by the call-id grouping.
+  const events = [
+    event("progress", "", { trace_kind: "cognition_verify" }, "Answer verification: passed"),
+    event("progress", "", { trace_kind: "cognition_verify" }, "Answer verification: skipped"),
+    event("progress", "", { trace_kind: "cognition_escalation" }, "Escalating the final answer to deep-1."),
+  ];
+
+  const groups = groupTraceEvents(events);
+  assert.deepEqual(groups.map((group) => group.callId), [
+    "cognition_verify",
+    "cognition_escalation",
+  ]);
+  assert.equal(groups[0].events.length, 2);
+
+  const items = selectTraceDisplayItems(groups);
+  assert.equal(items.length, 2);
+  assert.equal(hasRenderableCallTrace(events), true);
+});
+
+test("other call-less progress events stay out of the trace", () => {
+  const events = [event("progress", "", { trace_kind: "provider_retry" }, "retrying")];
+
+  assert.equal(hasRenderableCallTrace(events), false);
+});
