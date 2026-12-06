@@ -5,7 +5,7 @@
 
 ## 一句话结论
 
-计划的 **Phase 0–5 除 Web 前端呈现外全部落地**：Phase 4 的账本先验回流（`deeptutor cognition distill`）已闭环，Phase 5 已完成成本护栏、CLI 单轮路由入口、i18n 文案与手册页——10 个代码提交，本改造约 5300 行（约一半是测试与评估样本）；认知路由器、对抗式验证器、轮内升级、决策账本、答案缓存、预算护栏、先验回流今天起真实可用：全部默认关闭、开启即生效、关闭时行为与上游逐字节一致。剩余 Phase 5 的 Web 前端呈现（composer Auto 模式、trace 面板），以及需要真实模型的 live 评估。
+计划的 **Phase 0–5 全部落地**：Phase 4 的账本先验回流（`deeptutor cognition distill`）与 Phase 5 的全部产品面——成本护栏、CLI 单轮路由入口、i18n 文案、手册页、Web composer 的 Auto 模式、trace 面板的认知事件呈现——均已提交；11 个代码提交，本改造约 5600 行（约一半是测试与评估样本）。认知路由器、对抗式验证器、轮内升级、决策账本、答案缓存、预算护栏、先验回流今天起真实可用：全部默认关闭、开启即生效、关闭时行为与上游逐字节一致。仅剩需要真实模型的 live 评估。
 
 ## 提交清单
 
@@ -22,6 +22,7 @@
 | `785a9e96c` | Phase 4 缓存 | 精确匹配答案缓存：命中在 **LLM 客户端边界回放为流**——循环/事件/持久化/记账按"模型回答了"正常运转，一次调用、零 token；只缓存无工具、无推理痕迹、finish=stop 的首轮请求；键 = 消息+工具+模型的规范化哈希（persona/记忆/系统提示变了即换键）；7 天 TTL、500 条 LRU、命中计数；存于用户根 `cognition_cache.sqlite3` |
 | `2e70617c9` | Phase 5 产品面 | CLI `--auto-route` 单轮路由开关（尊重上游「auto 能力已移除」的决定，不占用保留字）；验证/升级 trace 提示接入 i18n（chat 包 en+zh，其余循环回退英文默认）；`docs-for-dev/COGNITION.md` 手册页 + 索引 |
 | `af4ac9183` | Phase 4 先验回流 | 学习环闭环：决策账本 → 确定性蒸馏（无 LLM）→ L2 chat 记忆 `Routing priors` 段原子替换；triage 提示注入"仅参考"先验（无先验时 prompt 逐字节不变）；CLI `deeptutor cognition stats/distill`；空窗口/存储失败一律静默降级 |
+| `87e8a8ae8` | Phase 5 Web 呈现 | 能力选择器新增 Auto 入口（客户端别名：chat + 单轮 auto_route，服务端永不注册该名，未知值兜底保持 Chat）；trace 面板新增认知决策行（无 call_id 的 cognition_* 进度按 trace_kind 分组，行标题用后端本地化文本，chip 显示校验结论/升级模型）；Auto 文案入全部 13 个 locale |
 
 ## 怎么开启（演示路径）
 
@@ -57,6 +58,7 @@ DEEPTUTOR_COGNITION_DEEP_MODEL=o3                # 可选，缺省回落主模�
 | tests/agents/chat + session 路由 + 归因 | 315 通过 | 护栏接入后的循环与会话路径回归 |
 | tests/services/session + agents + core | 1145 通过 | 热区文件（request_preparer / agent_loop / pipeline 客户端包裹）改动后的全量回归 |
 | tests/services/config + tools + builtin_tools | 738 通过 | Phase 1 回归 |
+| Web 前端检查 | 全绿 | typecheck · node 测试 1412 · vitest 1467 · eslint · architecture:check；i18n audit 的失败项为基线预存（hu/it 缺降级键 + 18 个 UI 字面量文件，经 stash 对照确认） |
 | 评估工具干跑（`--rules-only`） | chat **25/25 零误报** | 规则命中的出题请求 4/4 正确；其余 31 条正是 `full` 档要解决的 |
 | 失败项 | 全部为基线预存 | 3×exec 沙箱、1×video_lesson docker、1×tex、1×sqlite 迁移、7×launcher——均经 `git stash` 基线对照确认 |
 
@@ -78,12 +80,11 @@ python scripts/cognition_eval.py --rules-only           # 无需模型
 
 1. **Live golden set 评估**：在配置模型的机器上跑 `python scripts/cognition_eval.py --min-accuracy 0.85`，拿到 full 档准确率、triage p50/p95 与首批账本数据；根据混淆对调 prompt 或阈值（`_TRIAGE_MIN_CONFIDENCE = 0.75`）。
 2. **先验回流首批数据**：账本灰度积累 ≥2 周后执行 `deeptutor cognition distill --days 14`，对照 `scripts/cognition_eval.py` 观察先验注入对 triage 准确率的影响。
-3. **Phase 5 剩余**：Web 前端呈现——composer 的 Auto 模式、trace 面板呈现 verification / escalation / budget（后端事件与信封字段已就绪，等前端接入）。
-4. **上游化**：PR 候选 1 = `UsageTracker` 归因（最易被接受）；候选 2 = manifest 可选字段；候选 3 = 路由泛化 RFC。
-5. 汇报后若方向认可：考虑各开关在 1.8.x 的灰度默认值（建议首个灰度组合：`router_level=rules` + `ledger=on` + `budget_turn_cost_usd=0.2`，零 LLM 额外成本且开始积累数据）。
+3. **上游化**：PR 候选 1 = `UsageTracker` 归因（最易被接受）；候选 2 = manifest 可选字段；候选 3 = 路由泛化 RFC。
+4. 汇报后若方向认可：考虑各开关在 1.8.x 的灰度默认值（建议首个灰度组合：`router_level=rules` + `ledger=on` + `budget_turn_cost_usd=0.2`，零 LLM 额外成本且开始积累数据）。
 
 ## 分支与同步状态
 
-- `local/cognition` 领先 v1.7.4：97 文件、+9765/−91 行（含改造前已有的 4490 行补丁；本改造约 5300 行，其中测试、评估样本与文档约占六成）。
+- `local/cognition` 领先 v1.7.4：109 文件、+10130/−264 行（含改造前已有的 4490 行补丁；本改造约 5600 行，其中测试、评估样本与文档约占六成）。
 - C 类热区侵入点（均带 `# cognition:` 标记，`grep -rn "cognition:" deeptutor/` 可全量定位）：`request_preparer.py`（路由调用 + 记账，2 处）、`agent_loop.py`（标签传参 + 验证钩子 + 升级钩子 + `_call_llm` 按调用模型参数）、`pipeline.py`（`_completion_kwargs` 可选 model 参数）、`labeled_step.py` / `question/pipeline.py`（各 1 处标签传参）、`capability_result.py`（附加字段）、`runtime_settings.py` / `capability_routing.py`（认知配置与路由本体）。冲突白名单纪律见计划第 8 节。
 - 已知限制：升级的收尾调用沿用的是主模型的上下文窗口估算与思考标签清洗规则（`_guard_context_window` / `_clean`），同供应商 deep 模型下无影响，跨供应商时需实测；账本 `reason` 字段沿用路由/验证的模型生成理由（与会话元数据同等持久），不含用户消息原文；预算护栏目前为轮级（会话/日级预算需聚合会话存储，留待后续）。
