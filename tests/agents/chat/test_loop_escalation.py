@@ -100,7 +100,9 @@ async def test_budget_salvage_escalates_to_the_deep_tier(monkeypatch) -> None:
     # The exploring round ran on the configured model; only the salvage moved.
     assert calls[0]["model"] == "gpt-4o-mini"
     assert calls[1]["model"] == "deep-1"
-    assert "tools" not in calls[1]
+    # v1.7.6 keeps the tools mounted on the forced-finish round to reuse the
+    # prompt-cache prefix; tool calls are not dispatched (annotate_failure=False).
+    assert calls[1].get("tools") == calls[0].get("tools")
     # The escalation is visible in the trace, and the deep answer is the answer.
     escalations = _escalation_events(events)
     assert len(escalations) == 1

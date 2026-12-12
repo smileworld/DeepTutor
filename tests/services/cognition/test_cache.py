@@ -252,7 +252,7 @@ async def test_second_identical_turn_is_served_without_a_provider_call(monkeypat
     from deeptutor.agents.chat.agentic_pipeline import AgenticChatPipeline
 
     client = _CountingClient()
-    monkeypatch.setattr("deeptutor.agents.loop.pipeline.build_openai_client", lambda config: client)
+    monkeypatch.setattr("deeptutor.runtime.agentic.chain_client.build_chain_client", lambda *a, **k: client)
     _settings(monkeypatch, {"cache": "on"})
     path = tmp_path / "cache.sqlite3"
     monkeypatch.setattr(cache_pkg, "cache_path", lambda: path)
@@ -301,7 +301,7 @@ async def test_cache_off_leaves_the_client_untouched(monkeypatch, tmp_path: Path
     from deeptutor.agents.chat.agentic_pipeline import AgenticChatPipeline
 
     client = _CountingClient()
-    monkeypatch.setattr("deeptutor.agents.loop.pipeline.build_openai_client", lambda config: client)
+    monkeypatch.setattr("deeptutor.runtime.agentic.chain_client.build_chain_client", lambda *a, **k: client)
     _settings(monkeypatch, {"cache": "off"})
     path = tmp_path / "cache.sqlite3"
     monkeypatch.setattr(cache_pkg, "cache_path", lambda: path)

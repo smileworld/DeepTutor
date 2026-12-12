@@ -179,6 +179,7 @@ async def test_chat_run_installs_the_thinking_cap(monkeypatch):
         active_capability="chat",
         session_id="s",
         language="en",
+        status_language="en",
     )
     bus = StreamBus(assign_seq=True)
 
